@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Onboarding — Superdank</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f4f0; --white: #ffffff; --border: #e2e0da; --border-md: #ccc9c0;
+  --text: #1a1a18; --text2: #6b6960; --text3: #a8a59e;
+  --green: #00a572; --green-bg: #e8f7f1; --green-dark: #007a54; --green-dim: #cceee2;
+  --amber: #b87800; --amber-bg: #fef5e0;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+/* HEADER */
+.hdr { background: var(--white); border-bottom: 1px solid var(--border); padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+.hdr h1 { font-size: 16px; font-weight: 600; }
+.hdr-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); margin-top: 2px; }
+.hdr-right { display: flex; align-items: center; gap: 24px; }
+.completeness { font-size: 12px; color: var(--text3); font-style: italic; max-width: 240px; line-height: 1.4; text-align: right; }
+.prog-wrap { text-align: right; }
+.prog-frac { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+.prog-label { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.prog-track { width: 100px; height: 4px; background: var(--border); border-radius: 2px; margin-top: 5px; margin-left: auto; }
+.prog-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width .3s; }
+
+/* BOARD */
+.board-scroll { padding: 24px 28px; overflow-x: auto; }
+.board { display: flex; gap: 0; align-items: stretch; min-width: max-content; }
+.arrow { display: flex; align-items: center; padding: 0 6px; flex-shrink: 0; margin-top: 52px; color: var(--border-md); }
+
+/* PHASE */
+.phase { width: 220px; flex-shrink: 0; background: var(--white); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; }
+.ph-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
+.ph-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3px; }
+.ph-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.ph-prog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ph-prog-track { flex: 1; height: 3px; background: var(--border); border-radius: 2px; }
+.ph-prog-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width .3s; }
+.ph-prog-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+.ph-timing { padding: 7px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 5px; }
+.ph-timing-input { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--amber); background: none; border: none; outline: none; width: 100%; cursor: text; }
+.ph-timing-input:focus { color: var(--text); border-bottom: 1px dashed var(--border-md); }
+
+/* TASKS */
+.task-list { padding: 8px 8px 4px; flex: 1; }
+.task-row { display: flex; align-items: flex-start; gap: 7px; padding: 7px 8px; border-radius: 7px; cursor: pointer; transition: background .12s; margin-bottom: 2px; }
+.task-row:hover { background: var(--bg); }
+.task-row.done .task-name { text-decoration: line-through; color: var(--text3); }
+.task-row.done { opacity: .55; }
+.task-cb { width: 16px; height: 16px; border: 1.5px solid var(--border-md); border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all .15s; background: var(--white); }
+.task-row.done .task-cb { background: var(--green); border-color: var(--green); }
+.cb-check { display: none; }
+.task-row.done .cb-check { display: block; }
+.task-inner { flex: 1; min-width: 0; }
+.task-name { font-size: 12px; line-height: 1.35; color: var(--text); }
+.task-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.chip { font-family: 'DM Mono', monospace; font-size: 10px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--border); color: var(--text3); background: var(--bg); }
+.chip.tom { background: var(--amber-bg); color: var(--amber); border-color: #f0d898; }
+.chip.joey { background: #eef2ff; color: #3050a0; border-color: #c0d0ff; }
+.chip.lindsey { background: #fdeeff; color: #803090; border-color: #e0b8f0; }
+.chip.team { background: #eef4ee; color: #407040; border-color: #c0d4c0; }
+.chip.defined { background: var(--green-bg); color: var(--green-dark); border-color: var(--green-dim); }
+.chip.openq { background: #fff8e0; color: #886000; border-color: #f0d870; }
+.edit-btn { opacity: 0; font-size: 11px; color: var(--text3); background: none; border: none; cursor: pointer; padding: 1px 5px; border-radius: 4px; transition: opacity .12s; margin-left: auto; flex-shrink: 0; }
+.task-row:hover .edit-btn { opacity: 1; }
+.edit-btn:hover { background: var(--border); color: var(--text); }
+
+/* ADD TASK */
+.add-area { padding: 0 8px 10px; }
+.add-btn { width: 100%; padding: 7px 8px; border: 1px dashed var(--border-md); border-radius: 7px; background: none; color: var(--text3); font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; text-align: left; transition: all .15s; }
+.add-btn:hover { border-color: var(--green); color: var(--green); }
+.add-form { display: none; margin-top: 6px; }
+.add-form.open { display: block; }
+.add-form input, .add-form select { width: 100%; padding: 6px 9px; border: 1px solid var(--border-md); border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--text); background: var(--white); outline: none; margin-bottom: 5px; }
+.add-form input:focus, .add-form select:focus { border-color: var(--green); }
+.add-form-row { display: flex; gap: 5px; }
+.add-form-row input { margin-bottom: 0; }
+.add-form-actions { display: flex; gap: 5px; justify-content: flex-end; margin-top: 5px; }
+.btn { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border-md); background: none; color: var(--text2); cursor: pointer; transition: all .15s; }
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.btn.primary:hover { background: var(--green-dark); }
+.btn.danger { color: #c04040; border-color: #f0c0c0; }
+.btn.danger:hover { background: #fff0f0; }
+
+/* OUTPUT */
+.out-scroll { padding: 0 28px 28px; overflow-x: auto; }
+.out-row { display: flex; gap: 0; min-width: max-content; }
+.out-cell { width: 220px; flex-shrink: 0; background: var(--green-bg); border: 1px solid var(--green-dim); border-radius: 8px; padding: 10px 14px; }
+.out-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--green-dark); margin-bottom: 4px; }
+.out-val { font-size: 12px; color: var(--green-dark); font-weight: 500; line-height: 1.4; }
+
+/* OVERLAY */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,8,.5); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+.overlay.open { display: flex; }
+
+/* MODAL */
+.modal { background: var(--white); border-radius: 16px; width: 100%; max-width: 660px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 80px rgba(0,0,0,.15); overflow: hidden; }
+.modal-head { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+.m-cb { width: 20px; height: 20px; border: 1.5px solid var(--border-md); border-radius: 5px; flex-shrink: 0; margin-top: 3px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; }
+.m-cb.done { background: var(--green); border-color: var(--green); }
+.m-cb svg { display: none; }
+.m-cb.done svg { display: block; }
+.m-title-wrap { flex: 1; }
+.m-phase-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+.m-title { font-size: 16px; font-weight: 600; line-height: 1.3; background: none; border: none; outline: none; font-family: 'DM Sans', sans-serif; color: var(--text); width: 100%; resize: none; padding: 0; }
+.modal-close { background: none; border: none; cursor: pointer; font-size: 20px; color: var(--text3); padding: 0; line-height: 1; flex-shrink: 0; }
+.modal-close:hover { color: var(--text); }
+
+.modal-body { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); }
+.field-hint { font-size: 12px; color: var(--text3); font-style: italic; line-height: 1.4; }
+.field textarea, .field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); background: var(--bg); outline: none; transition: border-color .15s; resize: vertical; line-height: 1.5; }
+.field textarea { min-height: 72px; }
+.field input, .field select { min-height: 40px; }
+.field textarea:focus, .field input:focus, .field select:focus { border-color: var(--green); background: var(--white); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.status-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.status-opt { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); font-size: 12px; cursor: pointer; transition: all .15s; color: var(--text2); user-select: none; }
+.status-opt:hover { border-color: var(--border-md); }
+.status-opt.s-defined { background: var(--green-bg); border-color: var(--green); color: var(--green-dark); font-weight: 500; }
+.status-opt.s-needs-work { background: var(--amber-bg); border-color: #f0c840; color: var(--amber); font-weight: 500; }
+.status-opt.s-ask-tom { background: #fff0f0; border-color: #f0b0b0; color: #c04040; font-weight: 500; }
+
+.tool-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.tool-opt { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); font-size: 12px; cursor: pointer; transition: all .15s; color: var(--text2); user-select: none; }
+.tool-opt:hover { border-color: var(--green-dim); color: var(--green); }
+.tool-opt.selected { background: var(--green-bg); border-color: var(--green); color: var(--green-dark); font-weight: 500; }
+
+.divider { height: 1px; background: var(--border); }
+
+.modal-foot { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.saved-msg { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+.foot-btns { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div>
+    <h1>Client Onboarding</h1>
+    <div class="hdr-sub">Process tracker · target: 14 days MSA → launch</div>
+  </div>
+  <div class="hdr-right">
+    <div class="completeness">"Handleable by a new account manager with minimal direction from Tom."</div>
+    <div class="prog-wrap">
+      <div class="prog-frac" id="hdr-frac">0/0</div>
+      <div class="prog-label">tasks complete</div>
+      <div class="prog-track"><div class="prog-fill" id="hdr-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="board-scroll"><div class="board" id="board"></div></div>
+<div class="out-scroll"><div class="out-row" id="out-row"></div></div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="bgClick(event)">
+<div class="modal">
+  <div class="modal-head">
+    <div class="m-cb" id="m-cb" onclick="modalToggle()">
+      <svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4.5L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="m-title-wrap">
+      <div class="m-phase-tag" id="m-phase-tag"></div>
+      <textarea class="m-title" id="m-title" rows="1" placeholder="Task name..."></textarea>
+    </div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+
+  <div class="modal-body">
+
+    <div class="field">
+      <div class="field-label">Definition status</div>
+      <div class="field-hint">How well-defined is this task right now?</div>
+      <div class="status-group">
+        <div class="status-opt" data-s="defined" onclick="pickStatus(this)">✓ Fully defined</div>
+        <div class="status-opt" data-s="needs-work" onclick="pickStatus(this)">⚠ Needs work</div>
+        <div class="status-opt" data-s="ask-tom" onclick="pickStatus(this)">? Need to ask Tom</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <div class="field-label">How is this done today?</div>
+      <div class="field-hint">Describe how it actually happens right now — even if it's messy or inconsistent.</div>
+      <textarea id="m-current" placeholder="e.g. Tom messages the client in Slack to request assets, then downloads and re-uploads to Drive manually..."></textarea>
+    </div>
+
+    <div class="field">
+      <div class="field-label">How should this be done?</div>
+      <div class="field-hint">The standardized version — clear enough that a new AM could follow it without asking anyone.</div>
+      <textarea id="m-ideal" placeholder="e.g. Joey sends templated asset request email within 24hrs of kickoff. Client uploads to shared Drive folder. Joey confirms receipt in DankOS."></textarea>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Why does this matter?</div>
+      <div class="field-hint">What breaks or gets delayed if this step is skipped or done wrong?</div>
+      <textarea id="m-why" placeholder="e.g. If assets arrive late or wrong format, campaign build is blocked and the 14-day target is missed..."></textarea>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">Owner</div>
+        <select id="m-owner">
+          <option value="">— select —</option>
+          <option value="joey">Joey</option>
+          <option value="tom">Tom</option>
+          <option value="lindsey">Lindsey</option>
+          <option value="team">Team</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label">Approver (if different)</div>
+        <select id="m-approver">
+          <option value="">None / same as owner</option>
+          <option value="tom">Tom</option>
+          <option value="joey">Joey</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Time estimate</div>
+      <div class="field-hint">How long should this take when done correctly?</div>
+      <input type="text" id="m-time" placeholder="e.g. 30 min · 1–2 hrs · ~1 day">
+    </div>
+
+    <div class="field">
+      <div class="field-label">Where does this get done?</div>
+      <div class="field-hint">Select all tools involved.</div>
+      <div class="tool-group" id="m-tools">
+        <div class="tool-opt" data-t="Notion">Notion</div>
+        <div class="tool-opt" data-t="Slack">Slack</div>
+        <div class="tool-opt" data-t="Google Drive">Google Drive</div>
+        <div class="tool-opt" data-t="Canva">Canva</div>
+        <div class="tool-opt" data-t="Gmail">Gmail</div>
+        <div class="tool-opt" data-t="Meta Ads">Meta Ads</div>
+        <div class="tool-opt" data-t="Google Ads">Google Ads</div>
+        <div class="tool-opt" data-t="Unbounce">Unbounce</div>
+        <div class="tool-opt" data-t="GA4">GA4</div>
+        <div class="tool-opt" data-t="GTM">GTM</div>
+        <div class="tool-opt" data-t="Shopify">Shopify</div>
+        <div class="tool-opt" data-t="Stape">Stape</div>
+        <div class="tool-opt" data-t="PerformanceOS">PerformanceOS</div>
+        <div class="tool-opt" data-t="Fireflies">Fireflies</div>
+        <div class="tool-opt" data-t="Namecheap">Namecheap</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Dependencies</div>
+      <div class="field-hint">What must be complete before this task can start?</div>
+      <textarea id="m-deps" placeholder="e.g. MSA must be signed. Client Notion workspace must exist." style="min-height:52px"></textarea>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <div class="field-label">Open questions / ask Tom</div>
+      <div class="field-hint">Anything unresolved, needs Tom's input, or you haven't figured out yet.</div>
+      <textarea id="m-questions" placeholder="e.g. Does Tom want to review the kickoff agenda before it goes to the client?"></textarea>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Notes</div>
+      <textarea id="m-notes" placeholder="Anything else — observations, edge cases, client-specific exceptions..."></textarea>
+    </div>
+
+  </div>
+
+  <div class="modal-foot">
+    <div class="saved-msg" id="m-saved">—</div>
+    <div class="foot-btns">
+      <button class="btn danger" id="m-del" onclick="deleteTask()" style="display:none">Delete</button>
+      <button class="btn" onclick="closeModal()">Close</button>
+      <button class="btn primary" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const SK='sdob_v3';
+const PHASES=[
+  {id:'ph1',num:'Phase 1',name:'MSA Executed',timing:'Day 0 — trigger',output:'Contract signed',
+   tasks:[{id:'p1t1',name:'MSA received & filed in Drive',owner:'joey'},{id:'p1t2',name:'Client added to DankOS',owner:'joey'},{id:'p1t3',name:'Onboarding task sequence created in Notion',owner:'joey'}]},
+  {id:'ph2',num:'Phase 2',name:'Onboarding Setup',timing:'Day 1 — ~1 day',output:'Workspaces & checklists created',
+   tasks:[{id:'p2t1',name:'Create client workspace in Notion',owner:'joey'},{id:'p2t2',name:'Create client workspace in Drive',owner:'joey'},{id:'p2t3',name:'Create client workspace in Canva',owner:'joey'},{id:'p2t4',name:'Create go-live checklist',owner:'joey'},{id:'p2t5',name:'Create kickoff agenda',owner:'joey'},{id:'p2t6',name:'Schedule kickoff meeting',owner:'joey'},{id:'p2t7',name:'Create #superdank-[client] Slack channel',owner:'joey'},{id:'p2t8',name:'Collect contact info: primary, billing, marketing',owner:'joey'}]},
+  {id:'ph3',num:'Phase 3',name:'Kickoff & Access',timing:'Day 2–4 — ~3 days',output:'All platform access obtained',
+   tasks:[{id:'p3t1',name:'Conduct kickoff meeting',owner:'joey'},{id:'p3t2',name:'Confirm ad channels',owner:'joey'},{id:'p3t3',name:'Confirm LP requirements',owner:'joey'},{id:'p3t4',name:'Get Unbounce access',owner:'joey'},{id:'p3t5',name:'Get GA4 access',owner:'joey'},{id:'p3t6',name:'Get GTM access',owner:'joey'},{id:'p3t7',name:'Get Meta access',owner:'joey'},{id:'p3t8',name:'Get Shopify access',owner:'joey'},{id:'p3t9',name:'Follow up on outstanding access',owner:'joey'}]},
+  {id:'ph4',num:'Phase 4',name:'Campaign Build',timing:'Day 5–11 — ~7 days',output:'Campaign assets ready',
+   tasks:[{id:'p4t1',name:'Receive assets, brand guide, fonts, logos, photos',owner:'joey'},{id:'p4t2',name:'Organize assets in Drive & Canva',owner:'joey'},{id:'p4t3',name:'Run AI research + clean output',owner:'joey'},{id:'p4t4',name:'Internal strategy meeting (Tom + Lindsey + Joey)',owner:'joey',note:'Joey presents research. Team finalizes pillars, personas, concepts using capture form. Target: 90 min.'},{id:'p4t5',name:'Build messaging hierarchy & copy bank',owner:'lindsey'},{id:'p4t6',name:'Create landing page',owner:'lindsey'},{id:'p4t7',name:'Generate ad assets (10 concepts)',owner:'lindsey'},{id:'p4t8',name:'Set up pixels (Stape / server-side)',owner:'joey'},{id:'p4t9',name:'Get domain ready',owner:'joey'},{id:'p4t10',name:'Add domain to Unbounce',owner:'joey'},{id:'p4t11',name:'Create dummy Facebook page',owner:'joey'},{id:'p4t12',name:'Schedule go-live meeting',owner:'joey'},{id:'p4t13',name:'Tom reviews all creative before go-live',owner:'tom',note:'Tom approves: ads, LP, copy. Via DankOS task — not Slack.'}]},
+  {id:'ph5',num:'Phase 5',name:'Launch Approval',timing:'Day 12–13 — ~2 days',output:'Client sign-off',
+   tasks:[{id:'p5t1',name:'Host go-live meeting with client',owner:'joey'},{id:'p5t2',name:'Client reviews LP and gives feedback',owner:'joey'},{id:'p5t3',name:'Client reviews ads and gives feedback',owner:'joey'},{id:'p5t4',name:'Apply client feedback',owner:'lindsey'},{id:'p5t5',name:'Tom final sign-off before launch',owner:'tom'}]},
+  {id:'ph6',num:'Phase 6',name:'Campaign Launch',timing:'Day 14 — 🎯',output:'Live',
+   tasks:[{id:'p6t1',name:'Publish LP on Unbounce',owner:'joey'},{id:'p6t2',name:'Launch campaign in ad manager',owner:'tom'},{id:'p6t3',name:'Begin ad watering (1–2 ads/day)',owner:'tom',note:'Do not upload all at once. 1-2/day for new accounts to avoid Meta flags.'},{id:'p6t4',name:'Confirm pixel firing correctly',owner:'joey'},{id:'p6t5',name:'Send launch confirmation to client',owner:'joey'},{id:'p6t6',name:'Log go-live date in DankOS client page',owner:'joey'}]},
+];
+
+let S=(()=>{try{const s=localStorage.getItem(SK);if(s)return JSON.parse(s);}catch(e){}return{done:{},det:{},timing:{},custom:{}};})();
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+
+let M={id:null,phId:null,isCustom:false};
+
+function x(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function render(){
+  const board=document.getElementById('board');
+  const outRow=document.getElementById('out-row');
+  board.innerHTML='';outRow.innerHTML='';
+  PHASES.forEach((ph,i)=>{
+    board.appendChild(makePhase(ph));
+    if(i<PHASES.length-1){
+      const a=document.createElement('div');a.className='arrow';
+      a.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9h10M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      board.appendChild(a);
+    }
+    const oc=document.createElement('div');oc.className='out-cell';
+    oc.innerHTML='<div class="out-label">Output</div><div class="out-val">'+x(ph.output)+'</div>';
+    outRow.appendChild(oc);
+    if(i<PHASES.length-1){const sp=document.createElement('div');sp.style.cssText='width:30px;flex-shrink:0';outRow.appendChild(sp);}
+  });
+  updateGlobal();
+}
+
+function makePhase(ph){
+  const wrap=document.createElement('div');wrap.className='phase';
+  const all=[...ph.tasks,...(S.custom[ph.id]||[])];
+  const done=all.filter(t=>S.done[t.id]).length;
+  const total=all.length;
+  const pct=total?Math.round(done/total*100):0;
+  const tv=S.timing[ph.id]||ph.timing;
+  wrap.innerHTML=`
+    <div class="ph-head">
+      <div class="ph-tag">${ph.num}</div>
+      <div class="ph-name">${ph.name}</div>
+      <div class="ph-prog">
+        <div class="ph-prog-track"><div class="ph-prog-fill" id="pp-${ph.id}" style="width:${pct}%"></div></div>
+        <div class="ph-prog-label" id="pl-${ph.id}">${done}/${total}</div>
+      </div>
+    </div>
+    <div class="ph-timing"><input class="ph-timing-input" value="${x(tv)}" data-phase="${ph.id}" placeholder="Timing..."></div>
+    <div class="task-list" id="tl-${ph.id}"></div>
+    <div class="add-area">
+      <button class="add-btn" id="ab-${ph.id}" onclick="openAdd('${ph.id}')">+ add task</button>
+      <div class="add-form" id="af-${ph.id}">
+        <input type="text" id="an-${ph.id}" placeholder="Task name...">
+        <div class="add-form-row">
+          <select id="ao-${ph.id}" style="flex:1"><option value="joey">Joey</option><option value="tom">Tom</option><option value="lindsey">Lindsey</option><option value="team">Team</option></select>
+          <input type="text" id="at-${ph.id}" placeholder="Time est." style="flex:1;margin-bottom:0">
+        </div>
+        <div class="add-form-actions">
+          <button class="btn" onclick="closeAdd('${ph.id}')">cancel</button>
+          <button class="btn primary" onclick="doAdd('${ph.id}')">add</button>
+        </div>
+      </div>
+    </div>`;
+  const tl=wrap.querySelector('#tl-'+ph.id);
+  all.forEach(t=>tl.appendChild(makeTask(t,ph.id)));
+  return wrap;
+}
+
+function makeTask(t,phId){
+  const done=!!S.done[t.id];
+  const det=S.det[t.id]||{};
+  const owner=det.owner||t.owner||'';
+  const hasDetail=!!(det.current||det.ideal||det.why||det.time||(det.tools&&det.tools.length)||det.status);
+  const hasQ=!!(det.questions&&det.questions.trim());
+  const div=document.createElement('div');
+  div.className='task-row'+(done?' done':'');div.id='task-'+t.id;
+  const ol=owner?owner.charAt(0).toUpperCase()+owner.slice(1):'';
+  div.innerHTML=`
+    <div class="task-cb" onclick="event.stopPropagation();toggleDone('${t.id}','${phId}')">
+      <svg class="cb-check" width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3 6L8 1" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="task-inner">
+      <div class="task-name">${x(t.name)}</div>
+      <div class="task-chips">
+        ${ol?`<span class="chip ${owner}">${ol}</span>`:''}
+        ${det.time?`<span class="chip">${x(det.time)}</span>`:''}
+        ${hasDetail?'<span class="chip defined">defined</span>':''}
+        ${hasQ?'<span class="chip openq">open Q</span>':''}
+      </div>
+    </div>
+    <button class="edit-btn" onclick="event.stopPropagation();openModal('${t.id}','${phId}')">Edit →</button>`;
+  div.addEventListener('click',()=>openModal(t.id,phId));
+  return div;
+}
+
+// Modal
+function openModal(id,phId){
+  const ph=PHASES.find(p=>p.id===phId);
+  const all=[...(ph?.tasks||[]),...(S.custom[phId]||[])];
+  const t=all.find(t=>t.id===id);
+  if(!t)return;
+  const isCustom=!!(S.custom[phId]&&S.custom[phId].find(c=>c.id===id));
+  M={id,phId,isCustom};
+  const det=S.det[id]||{};
+  const isDone=!!S.done[id];
+
+  document.getElementById('m-phase-tag').textContent=ph.num+' — '+ph.name;
+  const ta=document.getElementById('m-title');ta.value=t.name;autoH(ta);
+  document.getElementById('m-cb').classList.toggle('done',isDone);
+  document.getElementById('m-current').value=det.current||'';
+  document.getElementById('m-ideal').value=det.ideal||'';
+  document.getElementById('m-why').value=det.why||'';
+  document.getElementById('m-owner').value=det.owner||t.owner||'joey';
+  document.getElementById('m-approver').value=det.approver||'';
+  document.getElementById('m-time').value=det.time||t.time||'';
+  document.getElementById('m-deps').value=det.deps||'';
+  document.getElementById('m-questions').value=det.questions||'';
+  document.getElementById('m-notes').value=det.notes||t.note||'';
+
+  const selTools=det.tools||[];
+  document.querySelectorAll('.tool-opt').forEach(c=>c.classList.toggle('selected',selTools.includes(c.dataset.t)));
+
+  const st=det.status||'';
+  document.querySelectorAll('.status-opt').forEach(c=>{
+    c.className='status-opt';
+    if(c.dataset.s===st)c.classList.add('s-'+st);
+  });
+
+  document.getElementById('m-saved').textContent='—';document.getElementById('m-saved').style.color='';
+  document.getElementById('m-del').style.display=isCustom?'':'none';
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){document.getElementById('overlay').classList.remove('open');document.body.style.overflow='';}
+function bgClick(e){if(e.target===document.getElementById('overlay'))closeModal();}
+
+function saveModal(){
+  const {id,phId,isCustom}=M;if(!id)return;
+  if(isCustom&&S.custom[phId]){const ct=S.custom[phId].find(t=>t.id===id);if(ct)ct.name=document.getElementById('m-title').value.trim();}
+  const tools=[];document.querySelectorAll('.tool-opt.selected').forEach(c=>tools.push(c.dataset.t));
+  const st=document.querySelector('.status-opt[class*=" s-"]')?.dataset.s||document.querySelector('.status-opt[class$="defined"]')?.dataset.s||'';
+  // find status
+  let status='';
+  document.querySelectorAll('.status-opt').forEach(c=>{if(c.className.includes(' s-'))status=c.dataset.s;});
+
+  S.det[id]={
+    current:document.getElementById('m-current').value,
+    ideal:document.getElementById('m-ideal').value,
+    why:document.getElementById('m-why').value,
+    owner:document.getElementById('m-owner').value,
+    approver:document.getElementById('m-approver').value,
+    time:document.getElementById('m-time').value,
+    deps:document.getElementById('m-deps').value,
+    questions:document.getElementById('m-questions').value,
+    notes:document.getElementById('m-notes').value,
+    tools,status,
+  };
+  save();
+  // re-render task row
+  const ph=PHASES.find(p=>p.id===phId);
+  const all=[...(ph?.tasks||[]),...(S.custom[phId]||[])];
+  const t=all.find(t=>t.id===id);
+  if(t){const old=document.getElementById('task-'+id);if(old)old.replaceWith(makeTask(t,phId));}
+  updatePhase(phId);updateGlobal();
+  const msg=document.getElementById('m-saved');msg.textContent='Saved ✓';msg.style.color='var(--green)';
+  setTimeout(()=>{msg.textContent='—';msg.style.color='';},2000);
+}
+
+function deleteTask(){
+  const {id,phId}=M;if(!S.custom[phId])return;
+  S.custom[phId]=S.custom[phId].filter(t=>t.id!==id);
+  delete S.done[id];delete S.det[id];save();
+  closeModal();
+  const old=document.getElementById('task-'+id);if(old)old.remove();
+  updatePhase(phId);updateGlobal();
+}
+
+function modalToggle(){
+  const {id,phId}=M;if(!id)return;
+  S.done[id]=!S.done[id];save();
+  document.getElementById('m-cb').classList.toggle('done',!!S.done[id]);
+  const row=document.getElementById('task-'+id);if(row)row.classList.toggle('done',!!S.done[id]);
+  updatePhase(phId);updateGlobal();
+}
+
+function pickStatus(el){
+  document.querySelectorAll('.status-opt').forEach(c=>c.className='status-opt');
+  el.classList.add('s-'+el.dataset.s);
+}
+
+// toggleDone, add task, progress
+function toggleDone(id,phId){
+  S.done[id]=!S.done[id];save();
+  const row=document.getElementById('task-'+id);if(row)row.classList.toggle('done',!!S.done[id]);
+  updatePhase(phId);updateGlobal();
+}
+function openAdd(phId){
+  document.getElementById('af-'+phId).classList.add('open');
+  document.getElementById('ab-'+phId).style.display='none';
+  document.getElementById('an-'+phId).focus();
+}
+function closeAdd(phId){
+  document.getElementById('af-'+phId).classList.remove('open');
+  document.getElementById('ab-'+phId).style.display='';
+  document.getElementById('an-'+phId).value='';
+}
+function doAdd(phId){
+  const name=(document.getElementById('an-'+phId)?.value||'').trim();if(!name)return;
+  const owner=document.getElementById('ao-'+phId)?.value||'joey';
+  const time=document.getElementById('at-'+phId)?.value||'';
+  const id='c_'+phId+'_'+Date.now();
+  const task={id,name,owner,time};
+  if(!S.custom[phId])S.custom[phId]=[];
+  S.custom[phId].push(task);S.done[id]=false;save();
+  const tl=document.getElementById('tl-'+phId);if(tl)tl.appendChild(makeTask(task,phId));
+  closeAdd(phId);updatePhase(phId);updateGlobal();
+}
+function updatePhase(phId){
+  const ph=PHASES.find(p=>p.id===phId);if(!ph)return;
+  const all=[...ph.tasks,...(S.custom[phId]||[])];
+  const done=all.filter(t=>S.done[t.id]).length;const total=all.length;
+  const pct=total?Math.round(done/total*100):0;
+  const f=document.getElementById('pp-'+phId);if(f)f.style.width=pct+'%';
+  const l=document.getElementById('pl-'+phId);if(l)l.textContent=done+'/'+total;
+}
+function updateGlobal(){
+  let done=0,total=0;
+  PHASES.forEach(ph=>{const all=[...ph.tasks,...(S.custom[ph.id]||[])];all.forEach(t=>{total++;if(S.done[t.id])done++;});});
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('hdr-frac').textContent=done+'/'+total;
+  document.getElementById('hdr-bar').style.width=pct+'%';
+}
+function autoH(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
+
+document.addEventListener('change',e=>{if(e.target.matches('.ph-timing-input')){S.timing[e.target.dataset.phase]=e.target.value;save();}});
+document.addEventListener('input',e=>{if(e.target.matches('.m-title'))autoH(e.target);});
+document.querySelectorAll('.tool-opt').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('selected')));
+
+render();
+</script>
+</body>
+</html>
